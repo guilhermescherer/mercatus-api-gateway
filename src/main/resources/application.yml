@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${MERCATUS_ISSUER_URI:http://localhost:8180/realms/mercatus}
+          jwk-set-uri: ${MERCATUS_ISSUER_URI:http://localhost:8180/realms/mercatus}/protocol/openid-connect/certs
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:2000}
+            response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:10s}
+          routes:
+            - id: catalog
+              uri: ${CATALOG_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/categories,/api/v1/categories/**,/api/v1/products,/api/v1/products/**,/api/v1/skus,/api/v1/skus/**
+            - id: customer
+              uri: ${CUSTOMER_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/customers,/api/v1/customers/**
+            - id: inventory
+              uri: ${INVENTORY_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/stock,/api/v1/stock/**,/api/v1/reservations,/api/v1/reservations/**
+            - id: order
+              uri: ${ORDER_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/orders,/api/v1/orders/**
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
