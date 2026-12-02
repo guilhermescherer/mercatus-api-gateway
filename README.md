@@ -16,7 +16,7 @@ Ponto de entrada único da plataforma Mercatus. Recebe as requisições dos clie
 - Método, query string, corpo e headers (inclusive `Authorization`) chegam ao serviço como foram enviados; status e corpo do serviço voltam inalterados.
 - `X-Correlation-Id`: um valor recebido é mantido se tiver até 64 caracteres `[A-Za-z0-9-]`; caso contrário o gateway gera um UUID. O valor segue para o serviço e volta na resposta, inclusive nas respostas de erro do próprio gateway.
 - Uma linha de log de acesso por requisição (método, caminho, status, duração e correlation id), sem token, query nem corpo.
-- Autenticação na borda: toda rota em `/api/v1/**` exige um JWT válido emitido pelo Keycloak (assinatura, issuer e validade). Sem token ou com token inválido, a resposta é `401` e o serviço nem é chamado. Papéis e dono do dado não são avaliados aqui: os serviços recebem o mesmo token e continuam validando tudo.
+- Autenticação na borda: toda rota em `/api/v1/**` exige um JWT válido emitido pelo Keycloak (assinatura, issuer, validade e audience: o claim `aud` precisa conter `api-gateway`). Sem token, com token inválido ou com token emitido só para serviços internos (como o de client credentials de um serviço), a resposta é `401` e o serviço nem é chamado. Papéis e dono do dado não são avaliados aqui: os serviços recebem o mesmo token e continuam validando tudo.
 - Erros do próprio gateway em Problem Details: `401` sem token válido, `503` Keycloak fora do ar ao validar o token, `404` sem rota, `503` serviço fora do ar, `504` serviço sem responder no prazo.
 
 ## Stack
@@ -52,6 +52,7 @@ Pré-requisitos: JDK 25 e Maven 3.9+. O parent `com.mercatus:mercatus-parent:1.0
 | `GATEWAY_CONNECT_TIMEOUT_MS` | Prazo para abrir conexão com um serviço, em ms | `2000` |
 | `GATEWAY_RESPONSE_TIMEOUT` | Prazo para o serviço responder | `10s` |
 | `MERCATUS_ISSUER_URI` | Issuer dos tokens JWT (realm do Keycloak) | `http://localhost:8180/realms/mercatus` |
+| `MERCATUS_AUDIENCE` | Valor que o claim `aud` do token precisa conter | `api-gateway` |
 | `SERVER_PORT` | Porta HTTP | `8080` |
 
 ### Rodar localmente

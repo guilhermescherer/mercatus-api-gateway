@@ -7,6 +7,7 @@ spring:
         jwt:
           issuer-uri: ${MERCATUS_ISSUER_URI:http://localhost:8180/realms/mercatus}
           jwk-set-uri: ${MERCATUS_ISSUER_URI:http://localhost:8180/realms/mercatus}/protocol/openid-connect/certs
+          audiences: ${MERCATUS_AUDIENCE:api-gateway}
   cloud:
     gateway:
       server:

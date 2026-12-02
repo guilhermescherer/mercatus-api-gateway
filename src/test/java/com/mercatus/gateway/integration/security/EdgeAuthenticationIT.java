@@ -60,7 +60,9 @@ class EdgeAuthenticationIT {
                 Arguments.of("malformed", TestTokens.malformed()),
                 Arguments.of("unknown key", TestTokens.signedByUnknownKey()),
                 Arguments.of("wrong issuer", TestTokens.wrongIssuer()),
-                Arguments.of("expired", TestTokens.expired()));
+                Arguments.of("expired", TestTokens.expired()),
+                Arguments.of("no audience", TestTokens.withoutAudience()),
+                Arguments.of("internal service token", TestTokens.withAudience("catalog-service", "customer-service")));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -77,6 +79,17 @@ class EdgeAuthenticationIT {
                 .jsonPath("$.detail").isEqualTo("Authentication required");
 
         assertNoServiceWasCalled();
+    }
+
+    @Test
+    void userTokenIssuedForTheGatewayAndTheServicesIsForwarded() {
+        String bearer = TestTokens.bearer(TestTokens.withAudience("api-gateway", "catalog-service",
+                "customer-service", "inventory-service", "order-service"));
+
+        client.get().uri("/api/v1/customers/me").header(HttpHeaders.AUTHORIZATION, bearer).exchange()
+                .expectStatus().isOk();
+
+        assertThat(Downstreams.CUSTOMER.last().authorization()).isEqualTo(bearer);
     }
 
     @Test
